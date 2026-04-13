@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poll Results — Admin</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0b0d11;
+    --surface: #13161c;
+    --border: #1f2430;
+    --accent: #5cf0a0;
+    --accent-dim: rgba(92, 240, 160, 0.1);
+    --text: #eef0f4;
+    --muted: #6b7280;
+    --bar-a: #5cf0a0;
+    --bar-b: #60a5fa;
+    --bar-c: #f59e0b;
+    --bar-d: #f472b6;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 24px;
+    background-image: radial-gradient(ellipse at 20% 50%, rgba(92, 240, 160, 0.03) 0%, transparent 60%);
+  }
+
+  .wrapper {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.4s ease 0.1s forwards;
+  }
+
+  .eyebrow {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.35;
+    margin-bottom: 8px;
+  }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .total-badge {
+    background: var(--accent-dim);
+    border: 1px solid rgba(92, 240, 160, 0.2);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .live-dot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .results {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .result-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    opacity: 0;
+    animation: fadeUp 0.4s ease forwards;
+  }
+
+  .result-row:nth-child(1) { animation-delay: 0.15s; }
+  .result-row:nth-child(2) { animation-delay: 0.22s; }
+  .result-row:nth-child(3) { animation-delay: 0.29s; }
+  .result-row:nth-child(4) { animation-delay: 0.36s; }
+
+  .row-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .row-left { display: flex; align-items: flex-start; gap: 12px; }
+
+  .key-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .key-A { background: rgba(92,240,160,0.15); color: var(--bar-a); }
+  .key-B { background: rgba(96,165,250,0.15); color: var(--bar-b); }
+  .key-C { background: rgba(245,158,11,0.15); color: var(--bar-c); }
+  .key-D { background: rgba(244,114,182,0.15); color: var(--bar-d); }
+
+  .row-text { font-size: 14px; line-height: 1.5; color: var(--text); }
+
+  .pct {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    flex-shrink: 0;
+    transition: all 0.6s ease;
+  }
+
+  .pct-A { color: var(--bar-a); }
+  .pct-B { color: var(--bar-b); }
+  .pct-C { color: var(--bar-c); }
+  .pct-D { color: var(--bar-d); }
+
+  .bar-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    width: 0%;
+    transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .bar-A { background: var(--bar-a); }
+  .bar-B { background: var(--bar-b); }
+  .bar-C { background: var(--bar-c); }
+  .bar-D { background: var(--bar-d); }
+
+  .votes-count {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .refresh-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 32px;
+    opacity: 0;
+    animation: fadeUp 0.4s ease 0.5s forwards;
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <div class="eyebrow">Admin · Live Results</div>
+    <h1>What's the biggest thing holding you back from using AI more at work?</h1>
+    <div class="meta">
+      <div class="total-badge"><span id="total">0</span> responses</div>
+      <div class="live-dot"><span class="dot"></span> Updates every 5 seconds</div>
+    </div>
+  </header>
+
+  <div class="results">
+    <div class="result-row">
+      <div class="row-header">
+        <div class="row-left">
+          <span class="key-badge key-A">A</span>
+          <span class="row-text">I'm not sure it's actually reliable enough</span>
+        </div>
+        <span class="pct pct-A" id="pct-A">0%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill bar-A" id="bar-A"></div></div>
+      <div class="votes-count"><span id="count-A">0</span> votes</div>
+    </div>
+
+    <div class="result-row">
+      <div class="row-header">
+        <div class="row-left">
+          <span class="key-badge key-B">B</span>
+          <span class="row-text">I worry it might replace my role</span>
+        </div>
+        <span class="pct pct-B" id="pct-B">0%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill bar-B" id="bar-B"></div></div>
+      <div class="votes-count"><span id="count-B">0</span> votes</div>
+    </div>
+
+    <div class="result-row">
+      <div class="row-header">
+        <div class="row-left">
+          <span class="key-badge key-C">C</span>
+          <span class="row-text">I don't know which tasks it would even help with</span>
+        </div>
+        <span class="pct pct-C" id="pct-C">0%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill bar-C" id="bar-C"></div></div>
+      <div class="votes-count"><span id="count-C">0</span> votes</div>
+    </div>
+
+    <div class="result-row">
+      <div class="row-header">
+        <div class="row-left">
+          <span class="key-badge key-D">D</span>
+          <span class="row-text">I've been meaning to start — just haven't yet</span>
+        </div>
+        <span class="pct pct-D" id="pct-D">0%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill bar-D" id="bar-D"></div></div>
+      <div class="votes-count"><span id="count-D">0</span> votes</div>
+    </div>
+  </div>
+
+  <p class="refresh-note">Results refresh automatically every 5 seconds</p>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://siisxtbcfblhvsahyqov.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpaXN4dGJjZmJsaHZzYWh5cW92Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1MDQwOTYsImV4cCI6MjA5MTA4MDA5Nn0.8t82t7EnHTgpdYCbGr5pPHWJnX0WTKXEenvz2jB4lEs';
+
+  async function fetchResults() {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/poll_votes?select=option_key`, {
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`
+      }
+    });
+    const rows = await res.json();
+
+    const counts = { A: 0, B: 0, C: 0, D: 0 };
+    rows.forEach(r => { if (counts[r.option_key] !== undefined) counts[r.option_key]++; });
+    const total = rows.length;
+
+    document.getElementById('total').textContent = total;
+
+    ['A', 'B', 'C', 'D'].forEach(key => {
+      const count = counts[key];
+      const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+      document.getElementById(`pct-${key}`).textContent = `${pct}%`;
+      document.getElementById(`bar-${key}`).style.width = `${pct}%`;
+      document.getElementById(`count-${key}`).textContent = count;
+    });
+  }
+
+  fetchResults();
+  setInterval(fetchResults, 5000);
+</script>
+</body>
+</html>
